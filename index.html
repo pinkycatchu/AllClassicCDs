@@ -1,0 +1,385 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Fine Collection of Classical Music（CDMC-1〜61）全曲ガイド</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          rca: {
+            DEFAULT: '#1b6b50',
+            dark: '#134e3a',
+            light: '#e8f3ef',
+            ivory: '#faf8f3',
+            cream: '#f3efe6',
+            gold: '#b89446'
+          }
+        },
+        fontFamily: {
+          sans: ['"Noto Sans JP"', 'Inter', 'sans-serif'],
+          serif: ['"Noto Serif JP"', 'serif']
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    background-color: #faf8f3;
+    color: #1f2937;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-rca selection:text-white">
+
+  <!-- ヘッダー -->
+  <header class="bg-rca text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-4 py-6 sm:py-8">
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <span class="bg-white text-rca font-bold text-xs sm:text-sm px-2.5 py-0.5 rounded tracking-wider">RCA / VICTOR</span>
+        <span class="text-rca-light text-xs sm:text-sm font-medium">CDMC-1 〜 CDMC-61 全巻収録データベース</span>
+      </div>
+      <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
+        The Fine Collection of Classical Music
+      </h1>
+      <p class="mt-2 text-sm sm:text-base text-emerald-100 leading-relaxed">
+        全61巻の収録曲・楽章・演奏者一覧です。曲名や作曲家で検索したり、右側のボタンから <strong>YouTube Music</strong> ですぐに聴くことができます。
+      </p>
+    </div>
+  </header>
+
+  <!-- 検索・フィルターコントロール（上部固定） -->
+  <div class="sticky top-0 z-30 bg-rca-ivory/95 backdrop-blur border-b border-stone-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 space-y-3">
+      <!-- 検索窓と操作ボタン -->
+      <div class="flex flex-col sm:flex-row gap-2">
+        <div class="relative flex-1">
+          <span class="absolute inset-y-0 left-3.5 flex items-center text-stone-400 pointer-events-none">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="作曲家・曲名・演奏者・番号で検索（例：モーツァルト、運命、CDMC-12）"
+            class="w-full pl-11 pr-10 py-3 rounded-xl border border-stone-300 bg-white text-base focus:outline-none focus:ring-2 focus:ring-rca focus:border-rca shadow-inner"
+          >
+          <button
+            id="clearSearchBtn"
+            type="button"
+            aria-label="検索をクリア"
+            class="hidden absolute inset-y-0 right-2.5 px-2 flex items-center text-stone-400 hover:text-stone-700"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="favOnlyBtn"
+            type="button"
+            class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border border-stone-300 bg-white text-stone-700 font-semibold text-sm sm:text-base hover:bg-amber-50 transition"
+          >
+            <span id="favStarIcon" class="text-amber-500 text-lg leading-none">☆</span>
+            <span>お気に入り</span>
+            <span id="favCountBadge" class="bg-stone-100 text-stone-600 text-xs px-2 py-0.5 rounded-full">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ジャンルフィルタータブ -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="genreTabs">
+        <button data-genre="all" class="genre-tab active px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-rca text-white shadow-sm">
+          すべて (61)
+        </button>
+        <button data-genre="omnibus" class="genre-tab px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:bg-stone-100">
+          管弦楽・小品集 (1〜18)
+        </button>
+        <button data-genre="symphony" class="genre-tab px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:bg-stone-100">
+          交響曲 (19〜32)
+        </button>
+        <button data-genre="baroque" class="genre-tab px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:bg-stone-100">
+          バロック・管弦楽 (33〜42)
+        </button>
+        <button data-genre="concerto" class="genre-tab px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:bg-stone-100">
+          協奏曲 (43〜54)
+        </button>
+        <button data-genre="chamber" class="genre-tab px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:bg-stone-100">
+          室内楽・器楽 (55〜61)
+        </button>
+      </div>
+
+      <!-- 件数表示 & 一括開閉ボタン -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs sm:text-sm text-stone-600">
+        <div>
+          表示中：<strong id="visibleCount" class="text-rca text-base">61</strong> 巻
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="expandAllBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 font-medium text-stone-700">
+            すべて開く
+          </button>
+          <button id="collapseAllBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 font-medium text-stone-700">
+            すべて閉じる
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- メインリストエリア -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
+    <div id="cdListContainer" class="space-y-4"></div>
+
+    <!-- 検索結果0件メッセージ -->
+    <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-stone-200 shadow-sm">
+      <p class="text-lg font-bold text-stone-700 mb-2">該当するCDや曲が見つかりませんでした</p>
+      <p class="text-sm text-stone-500 mb-4">別のキーワード（例：「ベートーヴェン」「ワルツ」「14」など）でお試しください。</p>
+      <button id="resetFilterBtn" type="button" class="px-5 py-2.5 rounded-xl bg-rca text-white font-semibold hover:bg-rca-dark transition">
+        検索条件をリセット
+      </button>
+    </div>
+  </main>
+
+  <!-- フッター（共有・ダウンロード案内） -->
+  <footer class="bg-rca-cream border-t border-stone-200 mt-10">
+    <div class="max-w-4xl mx-auto px-4 py-8 space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-bold text-base sm:text-lg text-stone-800">ご家族への共有・Web公開用ファイル</h2>
+          <p class="text-sm text-stone-600 mt-1">
+            このページ単体で動作する <code class="bg-stone-100 px-1.5 py-0.5 rounded text-xs">index.html</code> をダウンロードできます。GitHub Pages や Netlify Drop 等にアップロードすると、URLを送るだけでスマホから誰でも閲覧できます。
+          </p>
+        </div>
+        <button
+          id="downloadHtmlBtn"
+          type="button"
+          class="shrink-0 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-rca text-white font-bold text-sm sm:text-base hover:bg-rca-dark shadow transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          <span>index.html を保存</span>
+        </button>
+      </div>
+
+      <div class="text-center text-xs sm:text-sm text-stone-500 space-y-1">
+        <p>RCA / Victor『The Fine Collection of Classical Music』（CDMC-1〜61）</p>
+        <p>※お気に入り登録はこの端末のブラウザ内に自動保存されます。</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-stone-900 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
+
+<script>
+// 全61巻の完全収録データ（CDMC-1〜61）
+const CD_CATALOG = [
+  {
+    no: 1,
+    code: "CDMC-1",
+    genre: "omnibus",
+    title: "ペルシャの市場にて ／ 珠玉のオーケストラ名曲集I",
+    performer: "ロビン・ステープルトン（指揮）／ ロンドン・ジョフ・ラブ・オーケストラ",
+    albumQuery: "ペルシャの市場にて ロビン・ステープルトン",
+    tracks: [
+      { no: 1, title: "ペルシャの市場にて（ケテルビー）", time: "5:13", query: "ケテルビー ペルシャの市場にて" },
+      { no: 2, title: "マドンナの宝石（ヴォルフ＝フェラーリ）", time: "4:52", query: "ヴォルフ＝フェラーリ マドンナの宝石" },
+      { no: 3, title: "金婚式（マリ）", time: "3:33", query: "マリ 金婚式" },
+      { no: 4, title: "スケートをする人々（ワルトトイフェル）", time: "6:07", query: "ワルトトイフェル スケートをする人々" },
+      { no: 5, title: "天使の夢（ルービンシュタイン）", time: "4:33", query: "ルービンシュタイン 天使の夢" },
+      { no: 6, title: "金と銀（レハール）", time: "6:29", query: "レハール 金と銀" },
+      { no: 7, title: "白鳥（サン＝サーンス）", time: "4:44", query: "サン＝サーンス 白鳥" },
+      { no: 8, title: "時の踊り（ポンキエルリ）", time: "7:54", query: "ポンキエルリ 時の踊り" },
+      { no: 9, title: "グリーンスリーヴズによる幻想曲（ヴォーン＝ウィリアムズ）", time: "4:53", query: "ヴォーン＝ウィリアムズ グリーンスリーヴズによる幻想曲" },
+      { no: 10, title: "ミネトンカの湖畔で（リューランス）", time: "3:13", query: "リューランス ミネトンカの湖畔で" },
+      { no: 11, title: "シンフォニア（J.C.バッハ）", time: "3:13", query: "J.C.バッハ シンフォニア" }
+    ]
+  },
+  {
+    no: 2,
+    code: "CDMC-2",
+    genre: "omnibus",
+    title: "つるぎの舞 ／ 珠玉のオーケストラ名曲集II",
+    performer: "アーサー・フィードラー（指揮）／ ボストン・ポップス管弦楽団",
+    albumQuery: "剣の舞 アーサー・フィードラー ボストン・ポップス",
+    tracks: [
+      { no: 1, title: "つるぎの舞（ハチャトゥリアン）", time: "2:23", query: "ハチャトゥリアン 剣の舞 フィードラー" },
+      { no: 2, title: "ハンガリー狂詩曲第2番（リスト）", time: "9:37", query: "リスト ハンガリー狂詩曲第2番 フィードラー" },
+      { no: 3, title: "火祭りの踊り（ファリャ）", time: "3:56", query: "ファリャ 火祭りの踊り フィードラー" },
+      { no: 4, title: "ダッタン人の踊り（ボロディン）", time: "10:56", query: "ボロディン ダッタン人の踊り フィードラー" },
+      { no: 5, title: "くまんばちの飛行（リムスキー＝コルサコフ）", time: "1:21", query: "リムスキー＝コルサコフ 熊蜂の飛行 フィードラー" },
+      { no: 6, title: "ホフマンの舟歌（オッフェンバック）", time: "3:41", query: "オッフェンバック ホフマンの舟歌 フィードラー" },
+      { no: 7, title: "ドナウ川のさざなみ（イヴァノヴィッチ）", time: "7:09", query: "イヴァノヴィッチ ドナウ川のさざなみ フィードラー" },
+      { no: 8, title: "シューベルトのセレナード（シューベルト）", time: "4:14", query: "シューベルト セレナード フィードラー" },
+      { no: 9, title: "メリー・ウィドウ・ワルツ（レハール）", time: "5:49", query: "レハール メリー・ウィドウ・ワルツ フィードラー" },
+      { no: 10, title: "ファウストのワルツ（グノー）", time: "5:14", query: "グノー ファウストのワルツ フィードラー" },
+      { no: 11, title: "ワルツ「女学生」（ワルトトイフェル）", time: "6:07", query: "ワルトトイフェル 女学生 フィードラー" },
+      { no: 12, title: "狂詩曲「スペイン」（シャブリエ）", time: "6:21", query: "シャブリエ スペイン フィードラー" }
+    ]
+  },
+  {
+    no: 3,
+    code: "CDMC-3",
+    genre: "omnibus",
+    title: "軽騎兵序曲 ／ 珠玉のオーケストラ名曲集III",
+    performer: "アーサー・フィードラー（指揮）／ ボストン・ポップス管弦楽団",
+    albumQuery: "軽騎兵序曲 アーサー・フィードラー ボストン・ポップス",
+    tracks: [
+      { no: 1, title: "喜歌劇「軽騎兵」序曲（スッペ）", time: "6:40", query: "スッペ 軽騎兵 序曲 フィードラー" },
+      { no: 2, title: "喜歌劇「天国と地獄」序曲（オッフェンバック）", time: "9:11", query: "オッフェンバック 天国と地獄 序曲 フィードラー" },
+      { no: 3, title: "歌劇「ウィリアム・テル」序曲（ロッシーニ）", time: "11:45", query: "ロッシーニ ウィリアム・テル 序曲 フィードラー" },
+      { no: 4, title: "歌劇「カヴァレリア・ルスティカーナ」間奏曲（マスカーニ）", time: "3:34", query: "マスカーニ カヴァレリア・ルスティカーナ 間奏曲 フィードラー" },
+      { no: 5, title: "喜歌劇「こうもり」序曲（ヨハン・シュトラウスII）", time: "7:51", query: "ヨハン・シュトラウス こうもり 序曲 フィードラー" },
+      { no: 6, title: "歌劇「ザンパ」序曲（エロール）", time: "7:39", query: "エロール ザンパ 序曲 フィードラー" },
+      { no: 7, title: "歌劇「魔弾の射手」序曲（ウェーバー）", time: "8:17", query: "ウェーバー 魔弾の射手 序曲 フィードラー" }
+    ]
+  },
+  {
+    no: 4,
+    code: "CDMC-4",
+    genre: "omnibus",
+    title: "アルビノーニのアダージョ ／ 珠玉のバロック名曲集",
+    performer: "ジャン＝フランソワ・パイヤール（指揮）／ パイヤール室内管弦楽団",
+    albumQuery: "アルビノーニのアダージョ パイヤール室内管弦楽団",
+    tracks: [
+      { no: 1, title: "アルビノーニのアダージョ（アルビノーニ）", time: "9:24", query: "アルビノーニ アダージョ パイヤール" },
+      { no: 2, title: "パッヘルベルのカノン（パッヘルベル）", time: "7:11", query: "パッヘルベル カノン パイヤール" },
+      { no: 3, title: "G線上のアリア（J.S.バッハ）", time: "5:36", query: "バッハ G線上のアリア パイヤール" },
+      { no: 4, title: "ラルゴ（ヘンデル）", time: "5:21", query: "ヘンデル ラルゴ パイヤール" },
+      { no: 5, title: "バディネリとジグ（コレルリ）", time: "3:43", query: "コレルリ バディネリとジグ パイヤール" },
+      { no: 6, title: "シチリアーノ（チマローザ）", time: "2:56", query: "チマローザ シチリアーノ パイヤール" },
+      { no: 7, title: "めんどり（ラモー）", time: "4:10", query: "ラモー めんどり パイヤール" },
+      { no: 8, title: "ラルゲット（ヴィヴァルディ）", time: "2:49", query: "ヴィヴァルディ ラルゲット パイヤール" },
+      { no: 9, title: "タンブーラン（ラモー）", time: "2:37", query: "ラモー タンブーラン パイヤール" },
+      { no: 10, title: "ボッケリーニのメヌエット（ボッケリーニ）", time: "3:02", query: "ボッケリーニ メヌエット パイヤール" },
+      { no: 11, title: "主なる神、我を憐みたまえ（J.S.バッハ）", time: "5:50", query: "バッハ 主なる神、我を憐みたまえ パイヤール" },
+      { no: 12, title: "ミュゼット（ヘンデル）", time: "6:41", query: "ヘンデル ミュゼット パイヤール" },
+      { no: 13, title: "トランペット・ヴォランタリー（パーセル）", time: "2:05", query: "パーセル トランペット・ヴォランタリー パイヤール" }
+    ]
+  },
+  {
+    no: 5,
+    code: "CDMC-5",
+    genre: "omnibus",
+    title: "美しく青きドナウ ／ ウィンナ・ワルツ名曲集",
+    performer: "エーリッヒ・ビンダー（指揮）／ ウィーン交響楽団",
+    albumQuery: "美しく青きドナウ エーリッヒ・ビンダー ウィーン交響楽団",
+    tracks: [
+      { no: 1, title: "ワルツ「美しく青きドナウ」（ヨハン・シュトラウスII）", time: "10:05", query: "ヨハン・シュトラウス 美しく青きドナウ ビンダー" },
+      { no: 2, title: "ワルツ「ウィーンの森の物語」（ヨハン・シュトラウスII）", time: "12:59", query: "ヨハン・シュトラウス ウィーンの森の物語 ビンダー" },
+      { no: 3, title: "皇帝円舞曲（ヨハン・シュトラウスII）", time: "10:53", query: "ヨハン・シュトラウス 皇帝円舞曲 ビンダー" },
+      { no: 4, title: "ワルツ「春の声」（ヨハン・シュトラウスII）", time: "6:46", query: "ヨハン・シュトラウス 春の声 ビンダー" },
+      { no: 5, title: "ワルツ「南国のばら」（ヨハン・シュトラウスII）", time: "9:12", query: "ヨハン・シュトラウス 南国のばら ビンダー" },
+      { no: 6, title: "アンネン・ポルカ（ヨハン・シュトラウスII）", time: "4:11", query: "ヨハン・シュトラウス アンネン・ポルカ ビンダー" },
+      { no: 7, title: "ピチカート・ポルカ（ヨーゼフ、ヨハン・シュトラウスII）", time: "2:46", query: "シュトラウス ピチカート・ポルカ ビンダー" },
+      { no: 8, title: "無窮動（ヨハン・シュトラウスII）", time: "5:44", query: "ヨハン・シュトラウス 無窮動 ビンダー" }
+    ]
+  },
+  {
+    no: 6,
+    code: "CDMC-6",
+    genre: "omnibus",
+    title: "ビゼー：「カルメン」組曲第1番・第2番 ／ 「アルルの女」組曲第1番・第2番",
+    performer: "ユージン・オーマンディ（指揮）／ フィラデルフィア管弦楽団",
+    albumQuery: "ビゼー カルメン アルルの女 オーマンディ フィラデルフィア",
+    tracks: [
+      { no: 1, section: "「カルメン」組曲第1番", title: "第1幕への前奏曲", time: "1:33", query: "ビゼー カルメン組曲 第1幕への前奏曲 オーマンディ" },
+      { no: 2, title: "アラゴネーズ", time: "2:36", query: "ビゼー カルメン組曲 アラゴネーズ オーマンディ" },
+      { no: 3, title: "間奏曲", time: "2:51", query: "ビゼー カルメン組曲 間奏曲 オーマンディ" },
+      { no: 4, title: "セギディーリャ", time: "2:04", query: "ビゼー カルメン組曲 セギディーリャ オーマンディ" },
+      { no: 5, title: "アルカラの竜騎兵", time: "1:59", query: "ビゼー カルメン組曲 アルカラの竜騎兵 オーマンディ" },
+      { no: 6, title: "前奏曲（第1幕への導入曲）", time: "2:22", query: "ビゼー カルメン組曲 第1幕への導入曲 オーマンディ" },
+      { no: 7, section: "「カルメン」組曲第2番", title: "密輸入者の行進", time: "4:51", query: "ビゼー カルメン組曲 密輸入者の行進 オーマンディ" },
+      { no: 8, title: "ハバネラ", time: "1:59", query: "ビゼー カルメン組曲 ハバネラ オーマンディ" },
+      { no: 9, title: "夜想曲", time: "4:41", query: "ビゼー カルメン組曲 夜想曲 オーマンディ" },
+      { no: 10, title: "闘牛士の歌", time: "2:50", query: "ビゼー カルメン組曲 闘牛士の歌 オーマンディ" },
+      { no: 11, title: "衛兵の交代", time: "3:58", query: "ビゼー カルメン組曲 衛兵の交代 オーマンディ" },
+      { no: 12, title: "ジプシーの踊り", time: "4:26", query: "ビゼー カルメン組曲 ジプシーの踊り オーマンディ" },
+      { no: 13, section: "「アルルの女」組曲第1番", title: "前奏曲", time: "6:55", query: "ビゼー アルルの女 前奏曲 オーマンディ" },
+      { no: 14, title: "メヌエット", time: "3:02", query: "ビゼー アルルの女 メヌエット オーマンディ" },
+      { no: 15, title: "アダージェット", time: "2:42", query: "ビゼー アルルの女 アダージェット オーマンディ" },
+      { no: 16, title: "カリヨン（鐘）", time: "4:19", query: "ビゼー アルルの女 カリヨン オーマンディ" },
+      { no: 17, section: "「アルルの女」組曲第2番", title: "パストラール", time: "5:59", query: "ビゼー アルルの女 パストラール オーマンディ" },
+      { no: 18, title: "間奏曲", time: "4:29", query: "ビゼー アルルの女 間奏曲 オーマンディ" },
+      { no: 19, title: "メヌエット", time: "4:32", query: "ビゼー アルルの女 第2組曲 メヌエット オーマンディ" },
+      { no: 20, title: "ファランドール", time: "3:27", query: "ビゼー アルルの女 ファランドール オーマンディ" }
+    ]
+  },
+  {
+    no: 7,
+    code: "CDMC-7",
+    genre: "omnibus",
+    title: "チャイコフスキー三大バレエ名曲集",
+    performer: "ユージン・オーマンディ（指揮）／ フィラデルフィア管弦楽団",
+    albumQuery: "チャイコフスキー バレエ 白鳥の湖 くるみ割り人形 オーマンディ",
+    tracks: [
+      { no: 1, section: "「白鳥の湖」より", title: "情景", time: "3:05", query: "チャイコフスキー 白鳥の湖 情景 オーマンディ" },
+      { no: 2, title: "ワルツ", time: "4:40", query: "チャイコフスキー 白鳥の湖 ワルツ オーマンディ" },
+      { no: 3, title: "小さな白鳥たちの踊り", time: "1:18", query: "チャイコフスキー 白鳥の湖 小さな白鳥たちの踊り オーマンディ" },
+      { no: 4, title: "スペインの踊り", time: "2:31", query: "チャイコフスキー 白鳥の湖 スペインの踊り オーマンディ" },
+      { no: 5, title: "ハンガリーの踊り", time: "3:00", query: "チャイコフスキー 白鳥の湖 ハンガリーの踊り オーマンディ" },
+      { no: 6, title: "終曲", time: "6:36", query: "チャイコフスキー 白鳥の湖 終曲 オーマンディ" },
+      { no: 7, section: "「眠りの森の美女」より", title: "序奏", time: "4:42", query: "チャイコフスキー 眠りの森の美女 序奏 オーマンディ" },
+      { no: 8, title: "ばらのアダージョ", time: "5:51", query: "チャイコフスキー 眠りの森の美女 ばらのアダージョ オーマンディ" },
+      { no: 9, title: "パノラマ", time: "3:10", query: "チャイコフスキー 眠りの森の美女 パノラマ オーマンディ" },
+      { no: 10, title: "ワルツ", time: "4:25", query: "チャイコフスキー 眠りの森の美女 ワルツ オーマンディ" },
+      { no: 11, section: "「くるみ割り人形」組曲", title: "小序曲", time: "3:39", query: "チャイコフスキー くるみ割り人形 小序曲 オーマンディ" },
+      { no: 12, title: "行進曲", time: "2:13", query: "チャイコフスキー くるみ割り人形 行進曲 オーマンディ" },
+      { no: 13, title: "こんぺい糖の精の踊り", time: "2:12", query: "チャイコフスキー くるみ割り人形 こんぺい糖の精の踊り オーマンディ" },
+      { no: 14, title: "ロシアの踊り", time: "1:08", query: "チャイコフスキー くるみ割り人形 ロシアの踊り オーマンディ" },
+      { no: 15, title: "アラビアの踊り", time: "3:36", query: "チャイコフスキー くるみ割り人形 アラビアの踊り オーマンディ" },
+      { no: 16, title: "中国の踊り", time: "1:06", query: "チャイコフスキー くるみ割り人形 中国の踊り オーマンディ" },
+      { no: 17, title: "あし笛の踊り", time: "2:15", query: "チャイコフスキー くるみ割り人形 あし笛の踊り オーマンディ" },
+      { no: 18, title: "花のワルツ", time: "7:07", query: "チャイコフスキー くるみ割り人形 花のワルツ オーマンディ" }
+    ]
+  },
+  {
+    no: 8,
+    code: "CDMC-8",
+    genre: "omnibus",
+    title: "イタリア奇想曲 ／ ロシア管弦楽名曲集",
+    performer: "ウラジーミル・フェドセーエフ（指揮）／ モスクワ放送交響楽団",
+    albumQuery: "イタリア奇想曲 フェドセーエフ モスクワ放送交響楽団",
+    tracks: [
+      { no: 1, title: "イタリア奇想曲（チャイコフスキー）", time: "14:41", query: "チャイコフスキー イタリア奇想曲 フェドセーエフ" },
+      { no: 2, title: "スラヴ行進曲（チャイコフスキー）", time: "9:26", query: "チャイコフスキー スラヴ行進曲 フェドセーエフ" },
+      { no: 3, title: "歌劇「ルスランとリュドミーラ」序曲（グリンカ）", time: "5:25", query: "グリンカ ルスランとリュドミーラ 序曲 フェドセーエフ" },
+      { no: 4, title: "ダッタン人の行進（ボロディン）", time: "5:24", query: "ボロディン ダッタン人の行進 フェドセーエフ" },
+      { no: 5, title: "交響詩「中央アジアの草原にて」（ボロディン）", time: "7:15", query: "ボロディン 中央アジアの草原にて フェドセーエフ" },
+      { no: 6, title: "交響詩「はげ山の一夜」（ムソルグスキー、リムスキー＝コルサコフ編曲）", time: "11:59", query: "ムソルグスキー はげ山の一夜 フェドセーエフ" }
+    ]
+  },
+  {
+    no: 9,
+    code: "CDMC-9",
+    genre: "omnibus",
+    title: "グリーグ：「ペール・ギュント」 ／ シベリウス：交響詩「フィンランディア」 ほか",
+    performer: "ユージン・オーマンディ（指揮）／ フィラデルフィア管弦楽団",
+    albumQuery: "ペール・ギュント フィンランディア オーマンディ フィラデルフィア",
+    tracks: [
+      { no: 1, section: "グリーグ：「ペール・ギュント」組曲第1番 Op.46", title: "朝", time: "3:44", query: "グリーグ ペール・ギュント 朝 オーマンディ" },
+      { no: 2, title: "オーゼの死", time: "4:26", query: "グリーグ ペール・ギュント オーゼの死 オーマンディ" },
+      { no: 3, title: "アニトラの踊り", time: "2:22", query: "グリーグ ペール・ギュント アニトラの踊り オーマンディ" },
+      { no: 4, title: "山の魔王の宮殿にて", time: "2:47", query: "グリーグ ペール・ギュント 山の魔王の宮殿にて オーマンディ" },
+      { no: 5, section: "グリーグ：「ペール・ギュント」組曲第2番 Op.55", title: "イングリードの嘆き", time: "4:25", query: "グリーグ ペール・ギュント イングリードの嘆き オーマンディ" },
+      { no: 6, title: "アラビアの踊り", time: "5:01", query: "グリーグ ペール・ギュント アラビアの踊り オー
